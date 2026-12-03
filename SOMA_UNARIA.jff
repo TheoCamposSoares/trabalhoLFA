@@ -1,0 +1,82 @@
+<?xml version='1.0' encoding='utf-8'?>
+<structure>
+  <type>turing</type>
+  <automaton>
+    <state id="0" name="q0">
+      <x>220</x>
+      <y>260</y>
+      <initial />
+      <label>inicio</label>
+    </state>
+    <state id="1" name="q1">
+      <x>1340</x>
+      <y>260</y>
+      <final />
+      <label>fim</label>
+    </state>
+    <state id="2" name="q2">
+      <x>500</x>
+      <y>260</y>
+      <label>fim direita</label>
+    </state>
+    <state id="3" name="q3">
+      <x>780</x>
+      <y>260</y>
+      <label>apagar ultimo</label>
+    </state>
+    <state id="4" name="q4">
+      <x>1060</x>
+      <y>260</y>
+      <label>voltar</label>
+    </state>
+    <transition>
+      <from>0</from>
+      <to>0</to>
+      <read>1</read>
+      <write>1</write>
+      <move>R</move>
+    </transition>
+    <transition>
+      <from>0</from>
+      <to>2</to>
+      <read>#</read>
+      <write>1</write>
+      <move>R</move>
+    </transition>
+    <transition>
+      <from>2</from>
+      <to>2</to>
+      <read>1</read>
+      <write>1</write>
+      <move>R</move>
+    </transition>
+    <transition>
+      <from>2</from>
+      <to>3</to>
+      <read />
+      <write />
+      <move>L</move>
+    </transition>
+    <transition>
+      <from>3</from>
+      <to>4</to>
+      <read>1</read>
+      <write />
+      <move>L</move>
+    </transition>
+    <transition>
+      <from>4</from>
+      <to>4</to>
+      <read>1</read>
+      <write>1</write>
+      <move>L</move>
+    </transition>
+    <transition>
+      <from>4</from>
+      <to>1</to>
+      <read />
+      <write />
+      <move>R</move>
+    </transition>
+  </automaton>
+</structure>

@@ -1,0 +1,32 @@
+<?xml version='1.0' encoding='utf-8'?>
+<structure>
+  <type>turing</type>
+  <automaton>
+    <state id="0" name="q0">
+      <x>220</x>
+      <y>260</y>
+      <initial />
+      <label>inicio</label>
+    </state>
+    <state id="1" name="q1">
+      <x>500</x>
+      <y>260</y>
+      <final />
+      <label>fim</label>
+    </state>
+    <transition>
+      <from>0</from>
+      <to>0</to>
+      <read>1</read>
+      <write />
+      <move>R</move>
+    </transition>
+    <transition>
+      <from>0</from>
+      <to>1</to>
+      <read />
+      <write />
+      <move>S</move>
+    </transition>
+  </automaton>
+</structure>
