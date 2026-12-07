@@ -2,10 +2,13 @@
 #include <string>
 #include <fstream>
 #include <sstream>
+#include <algorithm>
 #include <vector>
 #include <set>
 using namespace std;
 
+
+//Lembrar de documentar esse código antes de enviar pro prof, Luís do futuro
 class GLCMaker
 {
 
@@ -55,6 +58,8 @@ class GLCMaker
                 }
 
                 glc.Rules.push_back(left);
+
+
                 glc.Variables.push_back(prod);
             }
         }
@@ -75,6 +80,7 @@ class GLCMaker
                 if (nullable.count(g.Rules[i])) continue;
 
                 bool allNullable = true;
+                
                 for (const string& s : g.Variables[i])
                 {
                     if (s != "λ" && !nullable.count(s))
@@ -96,7 +102,7 @@ class GLCMaker
 
 
 
-    void removeLambda()
+    GLC removeLambda()
     {
         GLC glc = glcReader("D:\\Desktop\\LFA\\glc.txt"); //Talvez colocar um construtor para gerar seria interessante
 
@@ -143,29 +149,157 @@ class GLCMaker
 
 
         }
-
- 
-        for (int i = 0; i < glcWhithoutLambda.Rules.size(); i++)
-        {
-            cout << glcWhithoutLambda.Rules[i] << " ->";
-            for (const string& s : glcWhithoutLambda.Variables[i])
-                cout << s;
-            cout << endl;
-        }    
+        
+        return glcWhithoutLambda;
     
     }
-};
 
+    GLC removeUnitRules()
+    {
+        GLC glc = removeLambda();
+        GLC result;
+        vector<string> unit;
+
+        set<string> vars(glc.Rules.begin(), glc.Rules.end());
+        
+        
+        for(const string& s : vars)
+        {
+            set<string> closure = {s};
+            bool unitElements = true;
+            while(unitElements)
+            {
+                unitElements = false;
+
+                for (size_t i = 0; i < glc.Rules.size(); i++)
+                {
+                    if (closure.count(glc.Rules[i]) && glc.Variables[i].size() == 1 && vars.count(glc.Variables[i][0]) && !closure.count(glc.Variables[i][0]))
+                    {
+                        closure.insert(glc.Variables[i][0]);
+
+                        unitElements = true;
+                    }
+                }
+            }
+
+
+            for (const string& B : closure)
+            {
+                for (size_t i = 0; i < glc.Rules.size(); i++)
+                {
+                    if (glc.Rules[i] != B) continue;
+
+                    bool isUnit = glc.Variables[i].size() == 1 &&
+                                vars.count(glc.Variables[i][0]);
+                    if (!isUnit)
+                    {
+                        result.Rules.push_back(s);
+                        result.Variables.push_back(glc.Variables[i]);
+                    }
+                }
+            }
+        }
+
+        return result;
+    }
+
+
+
+    void uselessRules()
+    {
+
+    }
+
+    GLC terminalRulesGenerator(GLC& glc)
+    {
+        set<char> newRules;
+
+        GLC newGLC;
+        //Identificação de terminais!
+        for(int i = 0; i < glc.Rules.size(); i++)
+        {
+            for(const string& s : glc.Variables[i])
+            {
+                if(s.length() == 1)
+                {
+                    char letter = s[0];
+                    if(islower(letter))
+                    {
+                        newRules.insert(letter);
+                    
+                    }
+                }
+            }
+        }
+
+        //Inserção das novas regras
+        for(const char c: newRules)
+        {
+            glc.Rules.push_back(string("X") + c);
+            vector<string> utility = {string("") + c}; //GAMBIARRA DO KRL DEU CERTO KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK
+            glc.Variables.push_back(utility);
+        }
+
+
+
+        //Remoção de caracteres terminais, quando o tamanho da palavra for maior que 1
+
+        for(int i = 0; i < glc.Rules.size(); i++)
+        {
+            if(glc.Variables[i].size() < 2) continue;
+
+            for(string& s : glc.Variables[i])
+            {
+                if(s.length() == 1 && islower(s[0]))
+                {
+                    s = "X" + s;
+                }
+                    
+            }
+        }
+        return glc;
+    }
+            
+
+    void printGLC(const GLC& g)
+    {
+        string actualrule;
+        for (int i = 0; i < g.Rules.size(); i++)
+        {
+            if (actualrule != g.Rules[i])
+            {
+                if (i > 0) cout << endl;         
+
+
+                cout << g.Rules[i] << " -> ";
+                actualrule = g.Rules[i];
+            }
+            else
+            {
+                cout << " | ";                  
+            }
+
+            for (const string& s : g.Variables[i])
+                cout << s;
+        }
+        cout << endl;
+    }
+            
+};
 
 
 int main() //Testes
 {
+
     GLCMaker glcMaker;
 
-    GLCMaker::GLC glc = glcMaker.glcReader("D:\\Desktop\\LFA\\glc.txt");
+    GLCMaker::GLC result = glcMaker.removeUnitRules();
 
+    
+    GLCMaker::GLC result2 = glcMaker.terminalRulesGenerator(result);
 
-    glcMaker.removeLambda();
+    glcMaker.printGLC(result2);
+
 
     return 0;
 }
